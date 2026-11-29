@@ -19,6 +19,9 @@ class StoreCategoryRequest extends FormRequest
             $unique->ignore($category);
         }
 
-        return ['name' => ['required', 'string', 'max:150', $unique]];
+       return [
+    'name' => ['required', 'string', 'max:150', $unique],
+    'description' => 'nullable|string|max:500',
+];
     }
 }

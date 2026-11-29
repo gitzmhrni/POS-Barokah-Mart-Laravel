@@ -26,7 +26,7 @@
                 @forelse($products as $product)
                     <tr>
                         <td>{{ $product->code }}</td><td class="font-medium">{{ $product->name }}</td><td>{{ $product->category->name }}</td>
-                        <td>{{ $product->formatted_price }}</td><td>{{ $product->stock }}</td><td><x-money :value="$product->stock * $product->price" /></td>
+                        <td>{{ $product->formatted_price }}</td><td>{{ $product->stock }} {{ $product->unit }}</td><td><x-money :value="$product->stock * $product->price" /></td>
                         <td><x-badge :status="$product->stock_status" /></td>
                         <td><div class="flex gap-3"><a class="link" href="{{ route('products.show', $product) }}">Detail</a><a class="link" href="{{ route('products.edit', $product) }}">Ubah</a><x-delete :action="route('products.destroy', $product)" label="Arsipkan" /></div></td>
                     </tr>

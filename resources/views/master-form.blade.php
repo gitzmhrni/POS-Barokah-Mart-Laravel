@@ -5,7 +5,11 @@
             @csrf
             @if($record->exists) @method('PUT') @endif
             <label>Nama<input name="name" value="{{ old('name', $record->name) }}" required maxlength="150"></label>
-            @if($resource === 'suppliers')
+            @if($resource === 'categories')
+    <label>Deskripsi
+        <textarea name="description" maxlength="500">{{ old('description', $record->description) }}</textarea>
+    </label>
+@elseif($resource === 'suppliers')
                 <label>Telepon<input name="phone" type="tel" value="{{ old('phone', $record->phone) }}" maxlength="40"></label>
                 <label>Alamat<textarea name="address" maxlength="500">{{ old('address', $record->address) }}</textarea></label>
             @elseif($resource === 'users')

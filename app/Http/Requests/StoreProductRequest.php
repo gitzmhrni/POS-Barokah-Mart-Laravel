@@ -26,6 +26,8 @@ class StoreProductRequest extends FormRequest
             'price' => 'required|integer|min:1|max:1000000000',
             'stock' => $this->isMethod('POST') ? 'required|integer|min:0|max:1000000000' : 'prohibited',
             'image' => 'nullable|url:http,https|max:500',
+            'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'unit' => 'sometimes|required|string|max:30',
         ];
     }
 

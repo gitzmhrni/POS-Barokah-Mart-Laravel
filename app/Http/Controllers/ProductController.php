@@ -36,7 +36,7 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request)
     {
-        Product::create($request->validated());
+        Product::create($this->productData($request));
 
         return to_route('products.index')->with('status', 'Produk ditambahkan.');
     }
@@ -64,10 +64,36 @@ class ProductController extends Controller
 
     public function update(StoreProductRequest $request, Product $product)
     {
-        $product->update($request->validated());
+        $product->update($this->productData($request, $product));
 
         return to_route('products.index')->with('status', 'Produk diperbarui.');
     }
+    private function productData(
+    StoreProductRequest $request,
+    ?Product $product = null
+): array
+{
+    $data = $request->validated();
+
+    unset($data['image_file']);
+
+    if ($request->hasFile('image_file')) {
+        $path = $request->file('image_file')
+            ->store('products', 'public');
+
+        abort_unless($path, 500, 'Gagal menyimpan gambar.');
+
+        $data['image'] = '/storage/' . $path;
+    } elseif (
+        empty($data['image']) &&
+        $product &&
+        str_starts_with($product->image ?? '', '/storage/')
+    ) {
+        unset($data['image']);
+    }
+
+    return $data;
+}
 
     public function destroy(Product $product)
     {
