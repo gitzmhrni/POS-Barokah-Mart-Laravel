@@ -27,7 +27,7 @@ class ProductController extends Controller
             ->when(($filters['stock_status'] ?? '') === 'out', fn ($query) => $query->where('stock', 0))
             ->orderBy('name')->orderBy('id')->paginate((int) ($filters['per_page'] ?? 10))->withQueryString();
 
-        return view('products', ['products' => $products, 'categories' => Category::orderBy('name')->get()]);
+        return view('master-data.product.index', ['products' => $products, 'categories' => Category::orderBy('name')->get()]);
     }
 
     public function create()
@@ -50,7 +50,7 @@ class ProductController extends Controller
             ->where('product_id', $product->id)->selectRaw('DATE(transactions.created_at) AS day, SUM(qty) AS units')
             ->groupByRaw('DATE(transactions.created_at)')->orderByDesc('units')->orderBy('day')->limit(5)->get();
 
-        return view('product-detail', compact('product', 'history', 'topDays'));
+        return view('master-data.product.show', compact('product', 'history', 'topDays'));
     }
 
     public function edit(Product $product)
@@ -60,7 +60,7 @@ class ProductController extends Controller
 
     private function form(Product $product)
     {
-        return view('product-form', ['product' => $product, 'categories' => Category::orderBy('name')->get()]);
+        return view('master-data.product.form', ['product' => $product, 'categories' => Category::orderBy('name')->get()]);
     }
 
     public function update(UpdateProductRequest $request, Product $product)

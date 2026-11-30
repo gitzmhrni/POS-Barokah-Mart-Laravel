@@ -26,7 +26,7 @@ class ReportController extends Controller
         $filters = $this->filters($request);
         $query = SalesExport::salesQuery($filters);
 
-        return view('report', [
+        return view('reports.sales', [
             'filters' => $filters, 'revenue' => (clone $query)->sum('total'),
             'sales' => $query->with('user')->latest('id')->paginate(20)->withQueryString(),
             'users' => User::orderBy('name')->get(),

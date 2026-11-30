@@ -17,7 +17,7 @@ class PosController extends Controller
         ->orderBy('name')
         ->get();
 
-    return view('pos', compact('products'));
+    return view('pos.index', compact('products'));
 }
 
     public function store(Request $request)
@@ -77,11 +77,11 @@ class PosController extends Controller
     {
         abort_unless($request->user()->role === 'admin' || $transaction->user_id === $request->user()->id, 403);
 
-        return view('receipt', ['sale' => $transaction->load('user', 'details.product')]);
+        return view('pos.struk', ['sale' => $transaction->load('user', 'details.product')]);
     }
 
     public function history(Request $request)
     {
-        return view('history', ['sales' => $request->user()->transactions()->latest('id')->paginate(15)]);
+        return view('pos.history', ['sales' => $request->user()->transactions()->latest('id')->paginate(15)]);
     }
 }

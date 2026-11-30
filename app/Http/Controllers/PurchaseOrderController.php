@@ -14,12 +14,12 @@ class PurchaseOrderController extends Controller
 {
     public function index()
     {
-        return view('purchases', ['orders' => PurchaseOrder::with('supplier')->orderByDesc('ordered_on')->latest('id')->paginate(15)]);
+        return view('purchase-orders.index', ['orders' => PurchaseOrder::with('supplier')->orderByDesc('ordered_on')->latest('id')->paginate(15)]);
     }
 
     public function show(PurchaseOrder $purchaseOrder)
     {
-        return view('purchase-detail', ['order' => $purchaseOrder->load('supplier', 'user', 'details.product')]);
+        return view('purchase-orders.show', ['order' => $purchaseOrder->load('supplier', 'user', 'details.product')]);
     }
 
     public function create()
@@ -29,7 +29,7 @@ class PurchaseOrderController extends Controller
 
     public function edit(PurchaseOrder $purchaseOrder)
     {
-        return view('purchase-form', [
+        return view('purchase-orders.form', [
             'order' => $purchaseOrder->load('details.product'),
             'suppliers' => Supplier::orderBy('name')->get(),
             'products' => Product::orderBy('name')->get(),

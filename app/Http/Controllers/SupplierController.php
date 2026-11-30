@@ -11,7 +11,7 @@ class SupplierController extends Controller
 {
     public function index()
     {
-        return view('suppliers', ['suppliers' => Supplier::withCount('purchaseOrders')->orderBy('name')->paginate(15)]);
+        return view('master-data.supplier.index', ['suppliers' => Supplier::withCount('purchaseOrders')->orderBy('name')->paginate(15)]);
     }
 
     public function create()
@@ -21,7 +21,7 @@ class SupplierController extends Controller
 
     public function edit(Supplier $supplier)
     {
-        return view('master-form', ['record' => $supplier, 'resource' => 'suppliers', 'title' => 'Supplier']);
+        return view('master-data.form', ['record' => $supplier, 'resource' => 'suppliers', 'title' => 'Supplier']);
     }
 
     public function store(Request $request)

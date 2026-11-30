@@ -10,12 +10,12 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        return view('categories', ['categories' => Category::withCount('products')->orderBy('name')->paginate(15)]);
+        return view('master-data.category.index', ['categories' => Category::withCount('products')->orderBy('name')->paginate(15)]);
     }
 
     public function create()
     {
-        return view('master-form', ['record' => new Category, 'resource' => 'categories', 'title' => 'Kategori']);
+        return view('master-data.form', ['record' => new Category, 'resource' => 'categories', 'title' => 'Kategori']);
     }
 
     public function store(StoreCategoryRequest $request)
@@ -27,7 +27,7 @@ class CategoryController extends Controller
 
     public function show(Category $category)
     {
-        return view('category-detail', [
+        return view('master-data.category.show', [
             'category' => $category, 'totalStock' => $category->products()->sum('stock'),
             'products' => $category->products()->orderBy('name')->paginate(15),
         ]);
@@ -35,7 +35,7 @@ class CategoryController extends Controller
 
     public function edit(Category $category)
     {
-        return view('master-form', ['record' => $category, 'resource' => 'categories', 'title' => 'Kategori']);
+        return view('master-data.form', ['record' => $category, 'resource' => 'categories', 'title' => 'Kategori']);
     }
 
     public function update(StoreCategoryRequest $request, Category $category)

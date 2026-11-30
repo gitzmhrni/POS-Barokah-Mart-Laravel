@@ -11,19 +11,19 @@ class AccountController extends Controller
 {
     public function index()
     {
-        return view('users', ['users' => User::where('role', 'kasir')->orderBy('name')->paginate(15)]);
+        return view('master-data.user.index', ['users' => User::where('role', 'kasir')->orderBy('name')->paginate(15)]);
     }
 
     public function create()
     {
-        return view('master-form', ['record' => new User, 'resource' => 'users', 'title' => 'Kasir']);
+        return view('master-data.form', ['record' => new User, 'resource' => 'users', 'title' => 'Kasir']);
     }
 
     public function edit(User $user)
     {
         abort_unless($user->role === 'kasir', 404);
 
-        return view('master-form', ['record' => $user, 'resource' => 'users', 'title' => 'Kasir']);
+        return view('master-data.form', ['record' => $user, 'resource' => 'users', 'title' => 'Kasir']);
     }
 
     public function store(Request $request)
