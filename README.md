@@ -96,8 +96,8 @@ Akun berikut tersedia setelah seeder dijalankan pada lingkungan lokal:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | admin@barokahmart.test | password |
-| Kasir | kasir@barokahmart.test | password |
+| Admin | admin@barokahmart.test | adminbarokahmartgita |
+| Kasir | kasir@barokahmart.test | adminbarokahmartgita |
 
 Password tersebut hanya untuk pengujian lokal, bukan untuk website online.
 
