@@ -86,7 +86,7 @@ class PosWorkflowTest extends TestCase
         $this->from('/categories')->delete('/categories/'.$product->category_id)->assertSessionHasErrors('category');
         $this->assertDatabaseHas('categories', ['id' => $product->category_id]);
         $this->get(route('pos.struk', $sale))->assertOk()->assertSee($product->name);
-        $this->get('/dashboard')->assertOk()->assertSee('Produk terlaris');
+        $this->get('/dashboard')->assertOk()->assertSee('Produk Terlaris');
         $this->get('/reports/sales?user_id='.$cashier->id)->assertOk()->assertSee($sale->invoice_number);
         $this->get('/reports/sales?user_id='.$admin->id)->assertOk()->assertDontSee($sale->invoice_number);
         $export = $this->get('/reports/sales/export?user_id='.$cashier->id);

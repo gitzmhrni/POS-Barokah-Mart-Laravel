@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\TransactionDetail;
@@ -22,7 +23,7 @@ class ProductController extends Controller
                 $query->where(fn ($sub) => $sub->whereLike('name', "%{$term}%")->orWhereLike('code', "%{$term}%"));
             })
             ->when($filters['category_id'] ?? null, fn ($query, $id) => $query->where('category_id', $id))
-            ->when(($filters['stock_status'] ?? '') === 'low', fn ($query) => $query->whereBetween('stock', [1, config('pos.low_stock')]))
+            ->when(($filters['stock_status'] ?? '') === 'low', fn ($query) => $query->where('stock', '>', 0)->where('stock', '<', config('pos.low_stock', 10)))
             ->when(($filters['stock_status'] ?? '') === 'out', fn ($query) => $query->where('stock', 0))
             ->orderBy('name')->orderBy('id')->paginate((int) ($filters['per_page'] ?? 10))->withQueryString();
 
@@ -62,7 +63,7 @@ class ProductController extends Controller
         return view('product-form', ['product' => $product, 'categories' => Category::orderBy('name')->get()]);
     }
 
-    public function update(StoreProductRequest $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
         $product->update($this->productData($request, $product));
 

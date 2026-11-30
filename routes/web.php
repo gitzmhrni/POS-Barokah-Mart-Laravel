@@ -16,7 +16,9 @@ Route::view('/laravel', 'laravel-welcome')->name('laravel.welcome');
 Route::get('/about', fn () => 'Barokah Mart — toko kebutuhan harian.')->name('about');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/login', [LoginController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('login.store');
 });
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

@@ -9,9 +9,9 @@ use Illuminate\Validation\ValidationException;
 class LoginController extends Controller
 {
     public function create()
-    {
-        return view('login');
-    }
+{
+    return view('auth.login');
+}
 
     public function store(Request $request)
     {

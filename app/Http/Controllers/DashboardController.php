@@ -33,6 +33,7 @@ class DashboardController extends Controller
             ->groupBy('products.id', 'products.name')->orderByDesc('units')->orderBy('products.name')->limit(5)->get();
 
         return view('dashboard', [
+            'produkMenipis' => Product::where('stock', '<', config('pos.low_stock', 10))->count(),
             'yesterdayRevenue' => (clone $sales)->whereBetween('created_at', [$yesterday, $yesterday->copy()->endOfDay()])->sum('total'),
             'best' => $best,
             'labels' => $labels, 'values' => $values, 'revenue' => (clone $todaySales)->sum('total'),

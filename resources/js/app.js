@@ -3,7 +3,8 @@ import Chart from 'chart.js/auto';
 
 Alpine.data('cart', (initial, payment, key, usePrevious) => ({
     items: initial,
-    pay: payment,
+pay: payment,
+keyword: '',
     init() {
         if (!usePrevious) {
             try {
@@ -53,12 +54,12 @@ if (canvas) {
         data: {
             labels: JSON.parse(canvas.dataset.labels),
             datasets: [{
-                label: 'Omzet',
+                label: 'Penjualan (Rp)',
                 data: JSON.parse(canvas.dataset.values),
-                borderColor: '#12694f',
-                backgroundColor: '#d4ede4',
-                fill: true,
-                tension: 0.28,
+                borderColor: '#4f46e5',
+backgroundColor: '#e0e7ff',
+fill: false,
+tension: 0.3,
             }],
         },
         options: {

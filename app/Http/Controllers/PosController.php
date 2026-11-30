@@ -11,16 +11,14 @@ use Illuminate\Validation\ValidationException;
 
 class PosController extends Controller
 {
-    public function index(Request $request)
-    {
-        $term = $request->validate(['q' => 'nullable|string|max:100'])['q'] ?? '';
-        $products = Product::where('stock', '>', 0)
-            ->when($term !== '', fn ($q) => $q->where(
-                fn ($sub) => $sub->whereLike('name', "%{$term}%")->orWhereLike('code', "%{$term}%")
-            ))->orderBy('name')->orderBy('id')->paginate(12)->withQueryString();
+   public function index(Request $request)
+{
+    $products = Product::where('stock', '>', 0)
+        ->orderBy('name')
+        ->get();
 
-        return view('pos', compact('products'));
-    }
+    return view('pos', compact('products'));
+}
 
     public function store(Request $request)
     {

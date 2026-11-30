@@ -14,25 +14,33 @@ class StoreProductRequest extends FormRequest
 
     public function rules(): array
     {
-        $unique = Rule::unique('products');
-        if ($product = $this->route('product')) {
-            $unique->ignore($product);
-        }
-
         return [
-            'code' => ['required', 'string', 'max:40', $unique],
+            'category_id' => 'required|exists:categories,id',
+            'code' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('products', 'code'),
+            ],
             'name' => 'required|string|max:150',
-            'category_id' => 'required|integer|exists:categories,id',
+            'unit' => 'required|string|max:20',
             'price' => 'required|integer|min:1|max:1000000000',
-            'stock' => $this->isMethod('POST') ? 'required|integer|min:0|max:1000000000' : 'prohibited',
+            'stock' => 'required|integer|min:0|max:1000000000',
             'image' => 'nullable|url:http,https|max:500',
             'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'unit' => 'sometimes|required|string|max:30',
         ];
     }
 
     public function messages(): array
     {
-        return ['code.unique' => 'Kode produk sudah digunakan.', 'price.min' => 'Harga harus lebih dari Rp0.'];
+        return [
+            'category_id.required' => 'Kategori wajib dipilih.',
+            'code.required' => 'Kode produk wajib diisi.',
+            'code.unique' => 'Kode produk sudah digunakan, gunakan kode lain.',
+            'name.required' => 'Nama produk wajib diisi.',
+            'unit.required' => 'Satuan produk wajib diisi.',
+            'price.min' => 'Harga harus lebih dari Rp0.',
+            'stock.min' => 'Stok tidak boleh negatif.',
+        ];
     }
 }
