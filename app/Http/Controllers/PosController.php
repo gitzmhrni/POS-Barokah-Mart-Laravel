@@ -6,28 +6,23 @@ use App\Models\Product;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Http\Requests\StorePosRequest;
 use Illuminate\Validation\ValidationException;
 
 class PosController extends Controller
 {
-   public function index(Request $request)
-{
-    $products = Product::where('stock', '>', 0)
-        ->orderBy('name')
-        ->get();
-
-    return view('pos.index', compact('products'));
-}
-
-    public function store(Request $request)
+    public function index(Request $request)
     {
-        $data = $request->validate([
-            'items' => 'required|array|min:1|max:50',
-            'items.*.product_id' => 'required|integer|distinct|min:1',
-            'items.*.qty' => 'required|integer|min:1|max:10000',
-            'pay' => 'required|integer|min:1|max:500000000000000',
-        ]);
+        $products = Product::where('stock', '>', 0)
+            ->orderBy('name')
+            ->get();
+
+        return view('pos.index', compact('products'));
+    }
+
+    public function store(StorePosRequest $request)
+    {
+        $data = $request->validated();
 
         $sale = DB::transaction(function () use ($data, $request) {
             $products = Product::whereKey(array_column($data['items'], 'product_id'))
@@ -38,7 +33,7 @@ class PosController extends Controller
             foreach ($data['items'] as $item) {
                 $product = $products->get($item['product_id']);
                 $qty = (int) $item['qty'];
-                if (! $product || $product->stock < $qty) {
+                if (!$product || $product->stock < $qty) {
                     $name = $product?->name ?? 'produk yang dipilih';
                     throw ValidationException::withMessages(['items' => "Stok {$name} tidak mencukupi."]);
                 }
@@ -53,8 +48,10 @@ class PosController extends Controller
             }
 
             $sale = $request->user()->transactions()->create([
-                'invoice_number' => 'INV-'.now()->format('Ymd').'-'.Str::ulid(),
-                'total' => $total, 'pay' => $data['pay'], 'change' => $data['pay'] - $total,
+                'invoice_number' => $this->generateInvoiceNumber(),
+                'total' => $total,
+                'pay' => $data['pay'],
+                'change' => $data['pay'] - $total,
             ]);
 
             $sale->details()->createMany($details);
@@ -62,7 +59,7 @@ class PosController extends Controller
                 $product = $products->get($detail['product_id']);
                 $changed = Product::whereKey($product->id)->where('stock', '>=', $detail['qty'])
                     ->decrement('stock', $detail['qty']);
-                if (! $changed) {
+                if (!$changed) {
                     throw ValidationException::withMessages(['items' => "Stok {$product->name} tidak mencukupi."]);
                 }
             }
@@ -83,5 +80,35 @@ class PosController extends Controller
     public function history(Request $request)
     {
         return view('pos.history', ['sales' => $request->user()->transactions()->latest('id')->paginate(15)]);
+    }
+    private function generateInvoiceNumber(): string
+    {
+        $now = now();
+        $date = $now->toDateString();
+
+        DB::table('invoice_sequences')->insertOrIgnore([
+            'date' => $date,
+            'last_number' => 0,
+        ]);
+
+        $sequence = DB::table('invoice_sequences')
+            ->where('date', $date)
+            ->lockForUpdate()
+            ->first();
+
+        $lastNumber = (int) $sequence->last_number;
+
+        if ($lastNumber === 0) {
+            $lastNumber = Transaction::whereDate('created_at', $date)->count();
+        }
+
+        $number = $lastNumber + 1;
+
+        DB::table('invoice_sequences')
+            ->where('date', $date)
+            ->update(['last_number' => $number]);
+
+        return 'INV-' . $now->format('Ymd') . '-' .
+            str_pad((string) $number, 4, '0', STR_PAD_LEFT);
     }
 }
